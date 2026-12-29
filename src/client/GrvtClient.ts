@@ -1,7 +1,7 @@
 import { signTransfer } from '../signing/transfer';
 import { EGrvtEnvironment, IGrvtConfig } from '../config/config';
 import { GrvtBaseClient } from './GrvtBaseClient';
-import { AxiosRequestConfig, AxiosHeaders } from 'axios';
+import { AxiosRequestConfig } from 'axios';
 import { TDG, MDG } from '@grvt/client';
 import {
   IApiWithdrawalRequest,
@@ -275,14 +275,17 @@ export class GrvtClient extends GrvtBaseClient {
   }
 
   private getAxiosConfig(): AxiosRequestConfig {
-    let headers = new AxiosHeaders();
-    headers = headers.set('Content-Type', 'application/json');
+    // Use a plain object, not AxiosHeaders: @grvt/client may have its own copy of axios, which
+    // silently drops headers held in another copy's AxiosHeaders instance.
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
 
     if (this.cookie?.gravity) {
-      headers = headers.set('Cookie', `gravity=${this.cookie.gravity}`);
+      headers['Cookie'] = `gravity=${this.cookie.gravity}`;
     }
     if (this.cookie?.XGrvtAccountId) {
-      headers = headers.set('X-Grvt-Account-Id', this.cookie.XGrvtAccountId);
+      headers['X-Grvt-Account-Id'] = this.cookie.XGrvtAccountId;
     }
 
     return {
