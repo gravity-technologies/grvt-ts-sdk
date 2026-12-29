@@ -56,10 +56,9 @@ jobs:
           with:
             node-version: ${{ env.node }}
             registry-url: https://registry.npmjs.org
-            cache: pnpm
-            cache-dependency-path: pnpm-lock.yaml
 
         - run: pnpm install --frozen-lockfile
-        - run: npm config set //registry.npmjs.org/:_authToken ${{ secrets.NPM_PUBLISH_TOKEN }}
-        - run: npm whoami
+        # Authenticates with npm trusted publishing (OIDC), so no token is needed.
+        # Renaming this file breaks publishing until the trusted publisher on
+        # npmjs.com is updated to match.
         - run: pnpm run release
